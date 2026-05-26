@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tech Layoffs 2020&ndash;2025</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-treemap@2.3.0/dist/chartjs-chart-treemap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --teal:    #0d9488;
+      --teal-lt: #2dd4bf;
+      --blue:    #0ea5e9;
+      --amber:   #f59e0b;
+      --bg:      #08111a;
+      --bg2:     #0c1822;
+      --card:    #0f1f2e;
+      --card2:   #122030;
+      --border:  rgba(45, 212, 191, 0.1);
+      --border2: rgba(255,255,255,0.06);
+      --text:    #d1e8f5;
+      --muted:   #4d7a96;
+      --dim:     #1e3a50;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+    }
+
+    /* subtle dot grid */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(rgba(13,148,136,.18) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* top-left ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -300px; left: -200px;
+      width: 800px; height: 700px;
+      background: radial-gradient(ellipse, rgba(13,148,136,.07) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 28px 32px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border2);
+    }
+
+    .hdr-left .label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hdr-left .label::before {
+      content: '';
+      width: 24px; height: 1px;
+      background: var(--teal); display: block;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #fff;
+    }
+    header h1 em {
+      font-style: normal;
+      color: var(--teal-lt);
+    }
+
+    .hdr-right {
+      text-align: right;
+    }
+    .hdr-right .pill {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      color: var(--teal);
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+    .hdr-right .src {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* ── KPI ROW ── */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 20px 22px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .25s, transform .2s;
+    }
+    .kpi:hover {
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    /* accent line on left */
+    .kpi::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 14px; bottom: 14px;
+      width: 2px;
+      border-radius: 2px;
+    }
+    .kpi.a::before { background: var(--teal-lt); }
+    .kpi.b::before { background: var(--blue); }
+    .kpi.c::before { background: var(--amber); }
+    .kpi.d::before { background: #a78bfa; }
+
+    .kpi-lbl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .kpi-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #fff;
+    }
+    .kpi.a .kpi-num { color: var(--teal-lt); }
+    .kpi.b .kpi-num { color: #7dd3fc; }
+    .kpi.c .kpi-num { color: var(--amber); }
+    .kpi.d .kpi-num { color: #c4b5fd; }
+
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ── CHARTS GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 300px 320px;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 22px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .25s;
+    }
+    .card:hover { border-color: var(--border); }
+
+    .card-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+      letter-spacing: -.01em;
+    }
+
+    .chart-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer .stack {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    footer .stack b { color: var(--teal); font-weight: 500; }
+    footer .by {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    footer .by strong { color: var(--text); font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="hdr-left">
+      <div class="label">Portfolio Project II</div>
+      <h1>Tech Industry <em>Layoffs</em><br>2020 &ndash; 2026</h1>
+    </div>
+    <div class="hdr-right">
+      <div class="pill">Live Data &middot; SQLite</div>
+      <span class="src">Source: Kaggle &middot; ulrikeherold / tech-layoffs</span>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a">
+      <div class="kpi-lbl">Total Jobs Lost</div>
+      <div class="kpi-num" id="k1">&mdash;</div>
+      <div class="kpi-sub">across all tracked events</div>
+    </div>
+    <div class="kpi b">
+      <div class="kpi-lbl">Companies Affected</div>
+      <div class="kpi-num" id="k2">&mdash;</div>
+      <div class="kpi-sub">unique organizations</div>
+    </div>
+    <div class="kpi c">
+      <div class="kpi-lbl">Layoff Events</div>
+      <div class="kpi-num" id="k3">&mdash;</div>
+      <div class="kpi-sub">individual rounds tracked</div>
+    </div>
+    <div class="kpi d">
+      <div class="kpi-lbl">Avg. % Cut</div>
+      <div class="kpi-num" id="k4">&mdash;</div>
+      <div class="kpi-sub">of workforce per event</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Trend</div>
+      <div class="card-title">Total Layoffs by Year</div>
+      <div class="chart-wrap"><canvas id="cYear"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Companies</div>
+      <div class="card-title">Top 10 Hardest-Hit Companies</div>
+      <div class="chart-wrap"><canvas id="cComp"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sector</div>
+      <div class="card-title">Layoffs by Industry &mdash; Top 10</div>
+      <div class="chart-wrap"><canvas id="cInd"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Geography</div>
+      <div class="card-title">Layoff Rate by Country &mdash; Top 8</div>
+      <div class="chart-wrap"><canvas id="cCnt"></canvas></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="stack">Stack: <b>Python</b> &middot; <b>FastAPI</b> &middot; <b>SQLite</b> &middot; <b>Chart.js</b></div>
+    <div class="by">Built by <strong>Susitra</strong> &middot; Portfolio Project II</div>
+  </footer>
+
+</div>
+<script>
+// ── shared config ──────────────────────────────────────────
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#4d7a96';
+Chart.defaults.plugins.datalabels = { display: false };
+
+const TEAL   = '#2dd4bf';
+const TEAL2  = '#0d9488';
+const BLUE   = '#38bdf8';
+const AMBER  = '#fbbf24';
+const MUTED  = '#4d7a96';
+const GRID   = 'rgba(255,255,255,0.04)';
+
+function fmt(n) {
+  if (n >= 1_000_000) return (n/1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000)     return (n/1_000).toFixed(0) + 'K';
+  return n;
+}
+
+const gridY = {
+  grid:   { color: GRID, drawTicks: false },
+  border: { color: 'transparent' },
+  ticks:  { padding: 8, callback: v => fmt(v) }
+};
+const gridX_plain = {
+  grid:   { display: false },
+  border: { color: 'transparent' },
+  ticks:  { padding: 4 }
+};
+const gridX_val = {
+  grid:   { color: GRID, drawTicks: false },
+  border: { color: 'transparent' },
+  ticks:  { padding: 8, callback: v => fmt(v) }
+};
+const tip = label => ({
+  backgroundColor: '#0c1822',
+  borderColor: 'rgba(45,212,191,.25)',
+  borderWidth: 1,
+  titleColor: '#d1e8f5',
+  bodyColor: '#94a3b8',
+  padding: 10,
+  callbacks: { label: ctx => '  ' + ctx.raw.toLocaleString() + ' jobs' }
+});
+
+// ── KPIs ─────────────────────────────────────────────────
+fetch('/api/stats').then(r=>r.json()).then(d => {
+  document.getElementById('k1').textContent = fmt(d.total_laid_off);
+  document.getElementById('k2').textContent = d.total_companies.toLocaleString();
+  document.getElementById('k3').textContent = d.total_events.toLocaleString();
+  document.getElementById('k4').textContent = d.avg_percentage + '%';
+});
+
+// ── Year area-line ──────────────────────────────────────
+fetch('/api/by-year').then(r=>r.json()).then(data => {
+  const vals = data.map(d => d.total);
+  const ctx = document.getElementById('cYear').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 280);
+  grad.addColorStop(0, 'rgba(13,148,136,0.45)');
+  grad.addColorStop(1, 'rgba(13,148,136,0.02)');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(d => d.year),
+      datasets: [{
+        data: vals,
+        borderColor: TEAL,
+        borderWidth: 2.5,
+        backgroundColor: grad,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: TEAL,
+        pointBorderColor: '#0f1f2e',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: tip() },
+      scales: { x: gridX_plain, y: gridY }
+    }
+  });
+});
+
+// ── Top companies (horizontal) ────────────────────────────
+fetch('/api/top-companies').then(r=>r.json()).then(data => {
+  const rev = [...data].reverse();
+  const vals = rev.map(d => d.total);
+  const peak = Math.max(...vals);
+  // teal gradient by rank
+  const colors = vals.map((v, i) =>
+    v === peak ? AMBER : `rgba(45,212,191,${0.28 + (i / vals.length) * 0.55})`
+  );
+  new Chart(document.getElementById('cComp'), {
+    type: 'bar',
+    data: {
+      labels: rev.map(d => d.company),
+      datasets: [{
+        data: vals,
+        backgroundColor: colors,
+        hoverBackgroundColor: vals.map(v => v === peak ? '#fcd34d' : TEAL),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: tip(),
+        datalabels: {
+          display: true,
+          anchor: 'end',
+          align: 'end',
+          color: '#fff',
+          font: { size: 10 },
+          formatter: v => (v/1000).toFixed(0) + 'K'
+        }
+      },
+      scales: {
+        x: gridX_val,
+        y: { grid: { display: false }, border: { color: 'transparent' },
+             ticks: { padding: 6, font: { size: 11 } } }
+      }
+    }
+  });
+});
+
+// ── Industry treemap ─────────────────────────────────────
+fetch('/api/by-industry').then(r=>r.json()).then(data => {
+  // data is already sorted desc by total from API
+  const treeData = data.map(d => ({ industry: d.industry, total: d.total }));
+  const n = data.length;
+
+  // rank-based gradient: #0d9488 (teal, rank 0 = largest) → #0369a1 (dark blue, rank n-1 = smallest)
+  const cStart = { r: 13, g: 148, b: 136 };  // #0d9488
+  const cEnd   = { r: 3,  g: 105, b: 161 };  // #0369a1
+  const ranked = {};
+  data.forEach((d, i) => {
+    const t = n > 1 ? i / (n - 1) : 0;
+    const r = Math.round(cStart.r + (cEnd.r - cStart.r) * t);
+    const g = Math.round(cStart.g + (cEnd.g - cStart.g) * t);
+    const b = Math.round(cStart.b + (cEnd.b - cStart.b) * t);
+    ranked[d.industry] = `rgb(${r},${g},${b})`;
+  });
+
+  new Chart(document.getElementById('cInd'), {
+    type: 'treemap',
+    data: {
+      datasets: [{
+        tree: treeData,
+        key: 'total',
+        labels: {
+          display: true,
+          align: 'center',
+          position: 'middle',
+          font: ctx => {
+            if (!ctx || !ctx.raw || !ctx.raw._data) return [{ size: 10 }];
+            return ctx.raw._data.total < 20000
+              ? [{ size: 10, weight: 600, family: "'Inter', sans-serif" }]
+              : [{ size: 12, weight: 600, family: "'Inter', sans-serif" },
+                 { size: 11, family: "'IBM Plex Mono', monospace" }];
+          },
+          color: '#fff',
+          overflow: 'hidden',
+          formatter: ctx => {
+            if (!ctx || !ctx.raw || !ctx.raw._data) return '';
+            const name = ctx.raw._data.industry;
+            const abbr = { Healthcare: 'Health' };
+            const val = (ctx.raw._data.total / 1000).toFixed(0) + 'K';
+            if (ctx.raw._data.total > 30000) return [name, val];
+            if (ctx.raw._data.total > 15000) return [abbr[name] || name.substring(0, 8), val];
+            return val;
+          }
+        },
+        backgroundColor: ctx => {
+          if (!ctx.raw || !ctx.raw._data) return TEAL2;
+          return ranked[ctx.raw._data.industry] || TEAL2;
+        },
+        borderColor: '#0f1f2e',
+        borderWidth: 2,
+        spacing: 1,
+        hoverBackgroundColor: TEAL,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      clip: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0c1822',
+          borderColor: 'rgba(45,212,191,.25)',
+          borderWidth: 1,
+          titleColor: '#d1e8f5',
+          bodyColor: '#94a3b8',
+          padding: 10,
+          callbacks: {
+            title: ctx => ctx[0]?.raw?._data?.industry || '',
+            label: ctx => '  ' + (ctx.raw?._data?.total || 0).toLocaleString() + ' jobs'
+          }
+        }
+      }
+    }
+  });
+});
+
+// ── Country rate lollipop ─────────────────────────────────
+fetch('/api/by-country-rate').then(r=>r.json()).then(data => {
+  const rev = [...data].reverse();
+  const labels = rev.map(d => d.country);
+  const vals = rev.map(d => d.rate);
+
+  const lolliTip = {
+    backgroundColor: '#0c1822',
+    borderColor: 'rgba(45,212,191,.25)',
+    borderWidth: 1,
+    titleColor: '#d1e8f5',
+    bodyColor: '#94a3b8',
+    padding: 10,
+    callbacks: { label: ctx => {
+      const v = typeof ctx.raw === 'object' ? ctx.raw.x : ctx.raw;
+      return '  ' + v.toFixed(1) + '% workforce';
+    }}
+  };
+
+  new Chart(document.getElementById('cCnt'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        // thin stick
+        {
+          type: 'bar',
+          data: vals,
+          backgroundColor: 'rgba(56,189,248,0.5)',
+          hoverBackgroundColor: BLUE,
+          barThickness: 3,
+          borderRadius: 0,
+          borderSkipped: false,
+        },
+        // dot at end
+        {
+          type: 'scatter',
+          data: vals.map((v, i) => ({ x: v, y: i })),
+          pointBackgroundColor: '#38bdf8',
+          pointRadius: 10,
+          pointHoverRadius: 12,
+          pointBorderColor: 'rgba(56,189,248,0.35)',
+          pointBorderWidth: 6,
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: lolliTip
+      },
+      scales: {
+        x: {
+          grid: { color: GRID, drawTicks: false },
+          border: { color: 'transparent' },
+          ticks: { padding: 8, callback: v => v + '%' }
+        },
+        y: {
+          grid: { display: false },
+          border: { color: 'transparent' },
+          ticks: { padding: 6, font: { size: 11 } }
+        }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
